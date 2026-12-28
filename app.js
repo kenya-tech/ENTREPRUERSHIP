@@ -1,4 +1,4 @@
-const topics = [
+const entrepreneurshipTopics = [
 {
 title:"Nature of Entrepreneurship", short:"Concepts, definitions, theories and the entrepreneur.", intro:"Understand what entrepreneurship means, how it contributes to the economy, and the major theories explaining entrepreneurial behaviour.",
 notes:[
@@ -125,51 +125,97 @@ quiz:[["Small business management mainly concerns:",["Only generating ideas","Th
 }
 ];
 
-const sections = [
-["notes","Detailed lecture notes"],["definitions","Important definitions"],["kenya","Relevant Kenyan examples"],["applications","Advantages, disadvantages & application"],["exam","University examination practice"],["quiz","Revision quiz"]
-];
-let username = localStorage.getItem("dbs3403_username") || "";
-let completed = JSON.parse(localStorage.getItem("dbs3403_completed") || "[]");
+// ---------- subjects ----------
+const SUBJECTS = {
+ dbs:{code:"DBS 3403",name:"Entrepreneurship",mark:"E",topics:entrepreneurshipTopics,doneKey:"dbs3403_completed",scoreKey:"dbs3403_scores",unit:"SESSION",
+  hero:"Understand ideas.<br><em>Build ventures.</em>",blurb:"Eight learning sessions, one clear path. Study the concepts, connect them to Kenya, then test what you know.",art:"IDEA<br>→ VALUE",
+  sections:[["notes","Lecture notes"],["definitions","Key definitions"],["kenya","Kenyan examples"],["applications","Pros, cons & application"],["exam","Exam practice"],["quiz","Revision quiz"]]},
+ dff:{code:"DFF 3441",name:"Real Estate Finance",mark:"R",topics:realEstateTopics,doneKey:"dff3441_completed",scoreKey:"dff3441_scores",unit:"TOPIC",
+  hero:"Price the property.<br><em>Finance it well.</em>",blurb:"Mortgage mathematics, valuation and investment analysis, with every calculation worked step by step.",art:"NOI<br>÷ R",
+  sections:[["notes","Lecture notes"],["definitions","Definitions"],["examples","Calculations & examples"],["points","Exam points"],["exam","Exam practice"],["quiz","Revision quiz"]]}
+};
+
+const $ = id => document.getElementById(id);
+function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback;}catch{return fallback;}}
+function store(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
+let username = "";
+try{username=localStorage.getItem("dbs3403_username")||"";}catch{}
+let subject = SUBJECTS.dbs, topics = subject.topics, completed = [], best = {};
 let quizState = {index:0,answers:[],checked:false};
 let currentTopic = 0;
 
-const $ = id => document.getElementById(id);
-function saveProgress(){localStorage.setItem("dbs3403_completed",JSON.stringify(completed));updateProgress();}
+const doneCount = s => load(s.doneKey,[]).filter(i=>i<s.topics.length).length;
+const percent = s => Math.round(doneCount(s)/s.topics.length*100);
+
+function show(screen){
+ ["welcomeScreen","subjectScreen","app"].forEach(id=>$(id).classList.toggle("hidden",id!==screen));
+ window.scrollTo(0,0);
+}
+function chooseSubject(){
+ $("greeting").textContent="Hello, "+username;
+ Object.entries(SUBJECTS).forEach(([key,s])=>{
+  $("pct-"+key).textContent=percent(s)+"% complete · "+doneCount(s)+" of "+s.topics.length+" topics";
+  $("bar-"+key).style.width=percent(s)+"%";
+ });
+ $("sidebar").classList.remove("open");
+ show("subjectScreen");
+}
+function openSubject(key){
+ subject=SUBJECTS[key];topics=subject.topics;currentTopic=0;
+ completed=load(subject.doneKey,[]);best=load(subject.scoreKey,{});
+ document.body.dataset.subject=key;
+ document.title=subject.code+" | "+subject.name+" · Study Hub";
+ $("sideName").textContent=subject.name;$("sideCode").textContent=subject.code+" · Study Hub";$("sideMark").textContent=subject.mark;
+ $("heroTitle").innerHTML=subject.hero;$("heroText").textContent=subject.blurb;$("heroCore").innerHTML=subject.art;
+ $("footerText").textContent=subject.code+" · "+subject.name.toUpperCase();
+ $("sideUsername").textContent=username;$("welcomeName").textContent=username.toUpperCase();$("avatar").textContent=username[0].toUpperCase();
+ $("lessonMenu").innerHTML='<span class="eyebrow">IN THIS TOPIC</span>'+subject.sections.map((s,i)=>`<button data-section="${s[0]}">0${i+1} · ${s[1]}</button>`).join("");
+ $("lessonView").classList.add("hidden");$("dashboard").classList.remove("hidden");
+ show("app");renderNav();renderGrid();updateProgress();
+}
+function saveProgress(){store(subject.doneKey,completed);updateProgress();}
 function updateProgress(){
  const pct=Math.round(completed.length/topics.length*100);
  $("progressPercent").textContent=pct+"%"; $("progressBar").style.width=pct+"%";
- $("completionText").textContent=completed.length+" of 8 topics completed";
+ $("completionText").textContent=completed.length+" of "+topics.length+" topics completed";
 }
-function enterHub(){
- username=$("usernameInput").value.trim().replace(/\s+/g," ");
- if(!username)return;
- localStorage.setItem("dbs3403_username",username);
- $("welcomeScreen").classList.add("hidden");$("app").classList.remove("hidden");
- $("sideUsername").textContent=username;$("welcomeName").textContent=username.toUpperCase();$("avatar").textContent=username[0].toUpperCase();
- renderNav();renderGrid();updateProgress();
-}
-$("usernameForm").addEventListener("submit",e=>{e.preventDefault();enterHub();});
-$("changeUser").addEventListener("click",()=>{localStorage.removeItem("dbs3403_username");$("app").classList.add("hidden");$("welcomeScreen").classList.remove("hidden");$("usernameInput").value="";});
+$("usernameForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const name=$("usernameInput").value.trim().replace(/\s+/g," ");
+ if(!name)return;
+ username=name;
+ try{localStorage.setItem("dbs3403_username",username);}catch{}
+ chooseSubject();
+});
+const changeName=()=>{$("usernameInput").value=username;show("welcomeScreen");$("usernameInput").select();};
+$("changeUser").addEventListener("click",changeName);
+$("changeUser2").addEventListener("click",changeName);
+$("switchSubject").addEventListener("click",chooseSubject);
+document.querySelectorAll("[data-subject-card]").forEach(c=>c.addEventListener("click",()=>openSubject(c.dataset.subjectCard)));
+
 function renderNav(){
  $("topicNav").innerHTML=topics.map((t,i)=>`<button data-topic="${i}" class="${i===currentTopic?"active":""}"><span class="nav-num">${String(i+1).padStart(2,"0")}</span><span>${t.title}</span>${completed.includes(i)?'<span class="done-mark">✓</span>':''}</button>`).join("");
  $("topicNav").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>openTopic(+b.dataset.topic)));
 }
 function renderGrid(){
- $("topicGrid").innerHTML=topics.map((t,i)=>`<div class="topic-card" data-topic="${i}"><div class="topic-index">${String(i+1).padStart(2,"0")}</div><div><h3>${t.title}</h3><p>${t.short}</p><div class="topic-meta">${completed.includes(i)?"COMPLETED ✓":"6 STUDY SECTIONS"} · OPEN TOPIC →</div></div></div>`).join("");
+ $("topicGrid").innerHTML=topics.map((t,i)=>`<button type="button" class="topic-card" data-topic="${i}" style="--i:${i}"><div class="topic-index">${String(i+1).padStart(2,"0")}</div><div><h3>${t.title}</h3><p>${t.short}</p>${t.pending?'<span class="pending">Needs lecture material</span>':''}<div class="topic-meta">${completed.includes(i)?"COMPLETED ✓":"OPEN TOPIC →"}${best[i]===undefined?"":` · BEST QUIZ ${best[i]}/${t.quiz.length}`}</div></div></button>`).join("");
  $("topicGrid").querySelectorAll(".topic-card").forEach(c=>c.addEventListener("click",()=>openTopic(+c.dataset.topic)));
+}
+function markButton(){
+ const done=completed.includes(currentTopic);
+ $("completeBtn").textContent=done?"Completed ✓":"Mark topic complete ✓";$("completeBtn").classList.toggle("done",done);
 }
 function openTopic(i){
  currentTopic=i;quizState={index:0,answers:[],checked:false};
  $("dashboard").classList.add("hidden");$("lessonView").classList.remove("hidden");
- $("lessonNumber").textContent="SESSION "+String(i+1).padStart(2,"0");
+ $("lessonNumber").textContent=subject.unit+" "+String(i+1).padStart(2,"0");
  $("lessonTitle").textContent=topics[i].title;$("lessonIntro").textContent=topics[i].intro;
- const done=completed.includes(i);$("completeBtn").textContent=done?"Completed ✓":"Mark topic complete ✓";$("completeBtn").classList.toggle("done",done);
- $("lessonMenu").querySelectorAll("button").forEach(b=>{b.classList.toggle("active",b.dataset.section==="notes");b.onclick=()=>showSection(b.dataset.section);});
+ markButton();
+ $("lessonMenu").querySelectorAll("button").forEach(b=>{b.onclick=()=>showSection(b.dataset.section);});
  renderSections();showSection("notes");renderNav();
  $("sidebar").classList.remove("open");window.scrollTo(0,0);
 }
-function renderSections(){
- const t=topics[currentTopic];
+function renderEntrepreneurship(t){
  $("lessonContent").innerHTML=`
  <section class="content-section active" id="sec-notes"><h2>Detailed lecture notes</h2><p class="section-lead">Work through the main ideas in sequence. These notes are structured from your supplied DBS 3403 lecture material.</p>${t.notes.map(n=>`<h3>${n[0]}</h3><p>${n[1]}</p><p>${n[2]}</p>`).join("")}<div class="tip-card"><strong>Study checkpoint</strong><p>Close the notes and explain the main ideas aloud in your own words before moving to the definitions.</p></div></section>
  <section class="content-section" id="sec-definitions"><h2>Important definitions</h2><p class="section-lead">Learn the meaning, then practise explaining each term without memorising blindly.</p><div class="definition-list">${t.defs.map(d=>`<div class="definition"><strong>${d[0]}</strong><p>${d[1]}</p></div>`).join("")}</div></section>
@@ -177,6 +223,19 @@ function renderSections(){
  <section class="content-section" id="sec-applications"><h2>Advantages, disadvantages & practical application</h2><p class="section-lead">Evaluate both the value and the limitations of the concepts, then apply them to a venture.</p><div class="two-col">${t.pros.map(p=>`<div class="mini-card ${p[0].toLowerCase().includes("advantage")||p[0].toLowerCase().includes("benefit")?"good":"bad"}"><h4>${p[0]}</h4><ul>${p[1].map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}</div><div class="tip-card"><strong>Practical application</strong><p>${t.application}</p></div></section>
  <section class="content-section" id="sec-exam"><h2>Possible university examination questions</h2><p class="section-lead">Practise structuring answers with a brief introduction, well-explained points, examples and a conclusion.</p><div class="exam-list">${t.exam.map((q,i)=>`<div class="exam-q"><b>Q${i+1}.</b>${q}</div>`).join("")}</div><div class="tip-card"><strong>Answer technique</strong><p>For “discuss” questions, define the concept, explain each point, give a relevant example and show its implication. For “distinguish” questions, compare the concepts directly.</p></div></section>
  <section class="content-section" id="sec-quiz"><h2>Revision quiz</h2><p class="section-lead">Choose one answer per question. Submit each answer to see feedback, then move to the next question.</p><div id="quizMount"></div></section>`;
+}
+function renderRealEstate(t){
+ const section=(id,title,lead,body)=>`<section class="content-section" id="sec-${id}"><h2>${title}</h2><p class="section-lead">${lead}</p>${body}</section>`;
+ $("lessonContent").innerHTML=
+  section("notes","Lecture notes","Plain text follows the supplied DFF 3441 material. Boxed sections are additional explanation or points to check.",t.notes.map(n=>`<h3>${n[0]}</h3>${n[1]}`).join(""))+
+  section("definitions","Definitions","Cover the meaning and say it in your own words.",`<div class="definition-list">${t.defs.map(d=>`<div class="definition"><strong>${d[0]}</strong><p>${d[1]}</p></div>`).join("")}</div>`)+
+  section("examples","Calculations & examples","Try each one on paper before reading the working.",t.examples.join(""))+
+  section("points","Important examination points","What to be able to say or do without notes.",`<ul>${t.points.map(p=>`<li>${p}</li>`).join("")}</ul>`)+
+  section("exam","Likely examination questions","Practice questions written for revision, not a prediction of the paper.",`<div class="exam-list">${t.exam.map((q,i)=>`<div class="exam-q"><b>Q${i+1}.</b>${q}</div>`).join("")}</div>`)+
+  section("quiz","Revision quiz","Choose an answer, check it, then move on.",'<div id="quizMount"></div>');
+}
+function renderSections(){
+ (subject===SUBJECTS.dbs?renderEntrepreneurship:renderRealEstate)(topics[currentTopic]);
  renderQuiz();
 }
 function showSection(name){
@@ -189,6 +248,7 @@ function renderQuiz(){
  const qs=topics[currentTopic].quiz;
  if(quizState.index>=qs.length){
   const score=quizState.answers.filter((a,i)=>a===qs[i][2]).length;
+  if(!(best[currentTopic]>=score)){best[currentTopic]=score;store(subject.scoreKey,best);}
   mount.innerHTML=`<div class="quiz-box score-panel"><div class="eyebrow">QUIZ COMPLETE</div><div class="score-number">${score}/${qs.length}</div><h3>Your revision score</h3><p>${score===qs.length?"Excellent work. You have a strong grasp of this set.":score>=Math.ceil(qs.length*.6)?"Good effort. Review the explanations for any missed questions.":"Keep going. Revisit the lecture notes and try again."}</p><button id="retryQuiz">Try again</button></div>`;
   $("retryQuiz").onclick=()=>{quizState={index:0,answers:[],checked:false};renderQuiz();};return;
  }
@@ -202,9 +262,10 @@ function renderQuiz(){
 }
 $("completeBtn").addEventListener("click",()=>{
  if(completed.includes(currentTopic))completed=completed.filter(x=>x!==currentTopic);else completed.push(currentTopic);
- saveProgress();$("completeBtn").textContent=completed.includes(currentTopic)?"Completed ✓":"Mark topic complete ✓";$("completeBtn").classList.toggle("done",completed.includes(currentTopic));renderNav();renderGrid();
+ saveProgress();markButton();renderNav();renderGrid();
 });
 $("backHome").onclick=()=>{$("lessonView").classList.add("hidden");$("dashboard").classList.remove("hidden");renderGrid();window.scrollTo(0,0);};
-$("continueBtn").onclick=()=>openTopic(topics.findIndex((t,i)=>!completed.includes(i))<0?0:topics.findIndex((t,i)=>!completed.includes(i)));
+$("continueBtn").onclick=()=>openTopic(Math.max(0,topics.findIndex((t,i)=>!completed.includes(i))));
 $("menuToggle").onclick=()=>$("sidebar").classList.toggle("open");
-if(username){$("usernameInput").value=username;enterHub();}
+document.querySelector(".main-area").addEventListener("click",e=>{if(!e.target.closest("#menuToggle"))$("sidebar").classList.remove("open");});
+if(username)chooseSubject();
