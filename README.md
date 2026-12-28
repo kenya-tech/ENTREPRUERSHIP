@@ -9,7 +9,7 @@ One static website for two units. Students enter a username, choose a subject an
 Keep all files in the same folder: `index.html`, `style.css`, `app.js` (navigation, progress and Entrepreneurship content), `realestate.js` (Real Estate content).
 
 ## Editing Real Estate content
-Each topic in `realestate.js` has notes, definitions, examples, exam points, questions and a quiz. Text inside `extra(...)` is shown as additional explanation; `flag(...)` marks something to confirm.
+Each topic in `realestate.js` has notes, definitions, examples, exam points, questions and a quiz. `example({...})` lays out a worked example as question, numbered steps, answer and meaning. Text inside `extra(...)` is shown as additional explanation, `ours` labels working that is not in the notes, and `flag(...)` marks something to confirm.
 
 ## Progress
 The username, completed topics and best quiz scores are stored in the browser's `localStorage`, separately for each subject. Clearing browser data removes them.
