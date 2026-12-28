@@ -32,3 +32,12 @@ button.topic-card{text-align:left;font:inherit;color:inherit;animation:rise .35s
 .flag{background:#fff8ea;border:1px solid #f1dbac;border-radius:11px;padding:12px 15px;margin:12px 0;font-size:13px;line-height:1.7;color:#6e4a0d}
 @media(max-width:620px){.subject-grid{grid-template-columns:1fr}.worked dl{grid-template-columns:1fr;gap:2px}.worked dd{margin-bottom:8px}.top-actions span:not(.status-dot){display:none}.top-actions .switch-btn{font-size:12px}.top-actions{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.ex{border:1px solid var(--line);border-radius:14px;background:#fff;padding:18px 20px;margin:18px 0}.ex>h3{margin:0 0 8px;font-size:17px}
+.ex-q{margin:0 0 12px;font-size:14px;line-height:1.7}
+.ex-given{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.ex-given div{background:#eef7f4;border-radius:9px;padding:7px 12px}.ex-given dt{font-size:11px;color:var(--muted)}.ex-given dd{margin:0;font-size:14px;font-weight:700}
+.ex-steps{list-style:none;counter-reset:step;margin:0;padding:0}.ex-steps>li{counter-increment:step;position:relative;padding:0 0 14px 38px;min-width:0;font-size:13.5px;line-height:1.7}.ex-steps>li::before{content:counter(step);position:absolute;left:0;top:0;width:25px;height:25px;border-radius:50%;background:#0b6b50;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}.ex-steps h4{margin:2px 0 4px;font-size:13.5px}.ex-steps p{margin:4px 0}
+.ex-answer{background:#e3f6ee;border-left:4px solid #0b6b50;border-radius:0 9px 9px 0;padding:11px 14px;font-size:14px;line-height:1.6}
+.ex-mean{margin:10px 0 0;font-size:13px;line-height:1.7;color:var(--muted)}
+.ours{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:700;color:#0e6f8c;border:1px dashed #8fc5d3;border-radius:20px;padding:0 8px;vertical-align:middle}
+@media(max-width:620px){.ex{padding:14px 12px}.ex-steps>li{padding-left:32px}}
+@media(max-width:620px){.ex-steps .table-wrap{margin-left:-32px}.ex-steps th,.ex-steps td{padding-left:8px;padding-right:8px}}
