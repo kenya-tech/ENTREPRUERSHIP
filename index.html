@@ -4,30 +4,54 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#087f5b">
-  <title>DBS 3403 | Entrepreneurship Study Hub</title>
+  <title>UoN B.Com Study Hub | DBS 3403 and DFF 3441</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="welcomeScreen" class="welcome-screen">
     <div class="welcome-card">
-      <div class="brand-mark">E</div>
-      <p class="eyebrow">UNIVERSITY OF NAIROBI · DBS 3403</p>
-      <h1>Entrepreneurship<br><span>Study Hub</span></h1>
+      <div class="brand-mark">B</div>
+      <p class="eyebrow">UNIVERSITY OF NAIROBI · BACHELOR OF COMMERCE</p>
+      <h1>Two units,<br><span>one study hub</span></h1>
       <p class="muted">A calm, structured space for your Semester 9 revision.</p>
       <form id="usernameForm">
         <label for="usernameInput">Choose a username</label>
         <input id="usernameInput" maxlength="24" autocomplete="nickname" placeholder="e.g. Maurice" required>
-        <button class="primary-btn" type="submit">Enter the study hub <span>→</span></button>
+        <button class="primary-btn" type="submit">Continue <span>→</span></button>
       </form>
       <small>No registration, email or password. Your progress stays in this browser.</small>
+    </div>
+  </div>
+
+  <div id="subjectScreen" class="subject-screen hidden">
+    <div class="subject-wrap">
+      <p class="eyebrow" id="greeting">Hello</p>
+      <h1>What are you studying today?</h1>
+      <div class="subject-grid">
+        <button type="button" class="subject-card dbs" data-subject-card="dbs">
+          <span class="subject-code">DBS 3403</span>
+          <strong>Entrepreneurship</strong>
+          <span class="subject-text">Eight sessions with notes, Kenyan examples, exam practice and quizzes.</span>
+          <span class="progress-track"><span id="bar-dbs"></span></span>
+          <span class="subject-progress" id="pct-dbs">0% complete</span>
+        </button>
+        <button type="button" class="subject-card dff" data-subject-card="dff">
+          <span class="subject-code">DFF 3441</span>
+          <strong>Real Estate Finance &amp; Investments</strong>
+          <span class="subject-text">Twelve topics with mortgage and valuation calculations worked step by step.</span>
+          <span class="progress-track"><span id="bar-dff"></span></span>
+          <span class="subject-progress" id="pct-dff">0% complete</span>
+        </button>
+      </div>
+      <button type="button" id="changeUser2" class="text-btn">Change username</button>
     </div>
   </div>
 
   <div id="app" class="app-shell hidden">
     <aside class="sidebar" id="sidebar">
       <div class="side-brand">
-        <div class="brand-mark small">E</div>
-        <div><strong>Entrepreneurship</strong><small>DBS 3403 · Study Hub</small></div>
+        <div class="brand-mark small" id="sideMark">E</div>
+        <div><strong id="sideName">Entrepreneurship</strong><small id="sideCode">DBS 3403 · Study Hub</small></div>
       </div>
       <div class="user-chip"><span class="avatar" id="avatar">M</span><div><small>STUDYING AS</small><strong id="sideUsername">Student</strong></div></div>
       <nav id="topicNav" class="topic-nav" aria-label="Course topics"></nav>
@@ -42,22 +66,22 @@
       <header class="topbar">
         <button id="menuToggle" class="menu-btn" aria-label="Open menu">☰</button>
         <div><span class="eyebrow">BACHELOR OF COMMERCE · FINANCE</span><div class="top-title">Your learning space</div></div>
-        <div class="top-actions"><span class="status-dot"></span><span>Progress saved locally</span></div>
+        <div class="top-actions"><span class="status-dot"></span><span>Progress saved locally</span><button type="button" id="switchSubject" class="switch-btn">Switch subject</button></div>
       </header>
 
       <section id="dashboard" class="dashboard-view">
         <div class="hero">
           <div>
             <p class="eyebrow light">WELCOME BACK, <span id="welcomeName">STUDENT</span></p>
-            <h1>Understand ideas.<br><em>Build ventures.</em></h1>
-            <p>Eight learning sessions, one clear path. Study the concepts, connect them to Kenya, then test what you know.</p>
+            <h1 id="heroTitle"></h1>
+            <p id="heroText"></p>
             <button class="hero-btn" id="continueBtn">Continue learning <span>→</span></button>
           </div>
-          <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="core">IDEA<br>→ VALUE</div><i class="spark s1">✦</i><i class="spark s2">＋</i><i class="spark s3">◌</i></div>
+          <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="core" id="heroCore"></div><i class="spark s1">✦</i><i class="spark s2">＋</i><i class="spark s3">◌</i></div>
         </div>
         <div class="section-heading"><div><p class="eyebrow">YOUR COURSE</p><h2>Learning roadmap</h2></div><span class="muted" id="completionText">0 of 8 topics completed</span></div>
         <div class="topic-grid" id="topicGrid"></div>
-        <div class="study-note"><div class="note-icon">✎</div><div><strong>How to use this hub</strong><p>Open a topic and work through the six study sections in order. Mark the topic complete when you are comfortable with it. Quiz scores and progress are saved on this device.</p></div></div>
+        <div class="study-note"><div class="note-icon">✎</div><div><strong>How to use this hub</strong><p>Open a topic and work through its six study sections in order. Mark the topic complete when you are comfortable with it. Quiz scores and progress are saved on this device.</p></div></div>
       </section>
 
       <section id="lessonView" class="lesson-view hidden">
@@ -67,22 +91,15 @@
           <button id="completeBtn" class="complete-btn">Mark topic complete ✓</button>
         </div>
         <div class="lesson-layout">
-          <aside class="lesson-menu" id="lessonMenu">
-            <span class="eyebrow">IN THIS TOPIC</span>
-            <button data-section="notes" class="active">01 · Lecture notes</button>
-            <button data-section="definitions">02 · Key definitions</button>
-            <button data-section="kenya">03 · Kenyan examples</button>
-            <button data-section="applications">04 · Pros, cons & application</button>
-            <button data-section="exam">05 · Exam practice</button>
-            <button data-section="quiz">06 · Revision quiz</button>
-          </aside>
+          <aside class="lesson-menu" id="lessonMenu"></aside>
           <article class="lesson-content" id="lessonContent"></article>
         </div>
       </section>
 
-      <footer class="footer">DBS 3403 · ENTREPRENEURSHIP <span>Built for focused learning</span></footer>
+      <footer class="footer"><b id="footerText"></b> <span>Built for focused learning</span></footer>
     </main>
   </div>
+  <script src="realestate.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

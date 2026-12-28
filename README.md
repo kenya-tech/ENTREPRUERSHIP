@@ -1,32 +1,21 @@
-# DBS 3403 Entrepreneurship Study Hub
+# UoN B.Com Study Hub: DBS 3403 and DFF 3441
 
-A simple, responsive, static website for revising the eight sessions in the supplied DBS 3403 Entrepreneurship notes.
+One static website for two units. Students enter a username, choose a subject and study. No account, server or paid service.
 
-## Run it
-1. Extract the ZIP folder.
-2. Open `index.html` in Chrome, Edge or Firefox.
-3. Enter a username. No registration, email or password is required.
+- **DBS 3403 Entrepreneurship:** eight sessions.
+- **DFF 3441 Real Estate Finance and Investments:** twelve topics. REITs, and the taxation, leverage, risk, disposition, renovation and lease-or-buy parts of the outline, still need lecture material.
 
 ## Files
-- `index.html` — page structure and username welcome screen
-- `style.css` — responsive, readable styling
-- `app.js` — course content, navigation, quizzes and local progress
-- `README.md` — these instructions
+Keep all files in the same folder: `index.html`, `style.css`, `app.js` (navigation, progress and Entrepreneurship content), `realestate.js` (Real Estate content).
 
-## Included course structure
-Each of the eight topics contains:
-1. Detailed lecture notes
-2. Important definitions and explanations
-3. Relevant Kenyan examples
-4. Advantages, disadvantages and practical applications
-5. Possible university examination questions
-6. Revision quizzes with instant feedback
+## Editing Real Estate content
+Each topic in `realestate.js` has notes, definitions, examples, exam points, questions and a quiz. Text inside `extra(...)` is shown as additional explanation; `flag(...)` marks something to confirm.
 
-## Privacy and progress
-The username, completed-topic checklist and quiz activity are stored in the browser's `localStorage`. There is no account system and no server/database. Progress is local to the browser and device. Clearing browser site data may remove it.
+## Progress
+The username, completed topics and best quiz scores are stored in the browser's `localStorage`, separately for each subject. Clearing browser data removes them.
 
-## Important content note
-The lecture-note summaries are structured from the uploaded DBS 3403 notes. Kenyan business scenarios are illustrative examples for learning and are not presented as verified case studies. Statistics quoted from the lecture material are identified as figures in the supplied notes, not independently updated figures.
+## Content note
+Summaries are structured from supplied lecture material. Kenyan scenarios and examples marked as additional are illustrations, not lecturer material. Quoted statistics have not been independently updated.
 
 ## Hosting
-Because this is a static website, it can be hosted free on GitHub Pages. Keep all four files in the same folder when uploading.
+GitHub Pages: Settings, Pages, Deploy from a branch, `main`, `/ (root)`.
