@@ -118,3 +118,10 @@ mark.hl{color:inherit;border-radius:2px;cursor:pointer;padding:0}
 .toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:#0a2540;color:#fff;border-radius:20px;padding:10px 16px;font-size:13px;white-space:nowrap}
 @media(max-width:620px){.chat-head h2{font-size:17px}.chat-head button,.head-link{padding:8px 9px;font-size:12px}}
 @media(max-width:420px){.topbar .switch-btn{padding:7px 8px;font-size:10px}}
+
+/* Points */
+.points-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:12px;padding:14px 20px;border-radius:16px;border:1px solid #f0bd5c66;background:#f0bd5c1c;text-align:left}
+.points-card strong{font:800 18px Manrope,sans-serif;color:#ffd98a}.points-card small{flex:1;min-width:220px;color:#e4ecf2;line-height:1.6}
+.points-card button{border:0;border-radius:10px;background:#f0bd5c;color:#2b1d02;font-weight:700;padding:10px 14px}
+.pdf-btn{background:#0a2540;border-color:#0a2540;color:#fff}.pdf-btn:disabled{opacity:.6}
+.toast{white-space:normal;width:max-content;max-width:calc(100vw - 24px);text-align:center}

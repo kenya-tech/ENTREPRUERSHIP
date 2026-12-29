@@ -93,6 +93,54 @@ service cloud.firestore {
         && id == request.resource.data.messageId + '_' + request.auth.uid;
     }
 
+    // Points. A student can never set their own balance: every change must match one of these.
+    match /points/{uid} {
+      function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+      function gained(n) { return request.resource.data.balance == resource.data.balance + n; }
+
+      // +1: only together with a new chat message of your own (which is itself rate limited).
+      function forMessage() {
+        return changed().hasOnly(['balance', 'lastMsg', 'lastRoom']) && gained(1) && !isBanned()
+          && !exists(/databases/$(database)/documents/rooms/$(request.resource.data.lastRoom)/messages/$(request.resource.data.lastMsg))
+          && existsAfter(/databases/$(database)/documents/rooms/$(request.resource.data.lastRoom)/messages/$(request.resource.data.lastMsg))
+          && getAfter(/databases/$(database)/documents/rooms/$(request.resource.data.lastRoom)/messages/$(request.resource.data.lastMsg)).data.uid == uid;
+      }
+      // +2: one new topic from the real list, never the same one twice.
+      function forTopic() {
+        return changed().hasOnly(['balance', 'topics']) && gained(2)
+          && request.resource.data.topics.size() == resource.data.topics.size() + 1
+          && request.resource.data.topics.hasAll(resource.data.topics)
+          && request.resource.data.topics.toSet().size() == request.resource.data.topics.size()
+          && request.resource.data.topics.toSet().difference(resource.data.topics.toSet()).hasOnly([
+            'dbs-0', 'dbs-1', 'dbs-2', 'dbs-3', 'dbs-4', 'dbs-5', 'dbs-6', 'dbs-7',
+            'dff-0', 'dff-1', 'dff-2', 'dff-3', 'dff-4', 'dff-5', 'dff-6', 'dff-7',
+            'dff-8', 'dff-9', 'dff-10', 'dff-11', 'dff-12', 'intl-0', 'intl-1', 'intl-2',
+            'intl-3', 'intl-4', 'intl-5', 'intl-6', 'intl-7', 'intl-8', 'intl-9', 'intl-10',
+            'intl-11']);
+      }
+      // +3: sharing, at most once in 24 hours.
+      function forShare() {
+        return changed().hasOnly(['balance', 'shareAt']) && gained(3)
+          && request.resource.data.shareAt == request.time
+          && request.time > resource.data.shareAt + duration.value(24, 'h');
+      }
+      // -5: a topic PDF. The balance can never go below zero.
+      function forPdf() {
+        return changed().hasOnly(['balance']) && gained(-5) && request.resource.data.balance >= 0;
+      }
+
+      allow get: if isMe(uid);
+      allow create: if isMe(uid) && isStudent()
+        && request.resource.data.keys().hasOnly(['balance', 'topics', 'shareAt', 'lastMsg', 'lastRoom'])
+        && request.resource.data.keys().hasAll(['balance', 'topics', 'shareAt', 'lastMsg', 'lastRoom'])
+        && request.resource.data.balance == 0
+        && request.resource.data.topics == []
+        && request.resource.data.shareAt == timestamp.value(0)
+        && request.resource.data.lastMsg == ''
+        && request.resource.data.lastRoom == '';
+      allow update: if isMe(uid) && (forMessage() || forTopic() || forShare() || forPdf());
+    }
+
     // You add these by hand in the console.
     match /admins/{uid} { allow get: if isMe(uid); }
     match /banned/{uid} { allow get: if isMe(uid); }

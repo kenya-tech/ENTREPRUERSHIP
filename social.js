@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const storedName=()=>{try{return localStorage.getItem("dbs3403_username")||"";}catch{return "";}};
 
-let F,A,db,auth,uid="",myName="",admin=false,room="general",stop=null,size=60,replyTo="",messages=[],joining=null,sending=false;
+let F,A,db,auth,wallet=null,walletReady=null,shareUsed=0,uid="",myName="",admin=false,room="general",stop=null,size=60,replyTo="",messages=[],joining=null,sending=false;
 
 const ready=(async()=>{
  const [app,fs,au]=await Promise.all([import(SDK+"firebase-app.js"),import(SDK+"firebase-firestore.js"),import(SDK+"firebase-auth.js")]);
@@ -54,10 +54,70 @@ function join(){
     break;
    }catch(e){if(attempt>=3)throw e;await new Promise(r=>setTimeout(r,600*attempt));}
   }
+  openWallet().catch(()=>{});
   admin=(await F.getDoc(F.doc(db,"admins",uid)).catch(()=>null))?.exists()||false;
  })().catch(e=>{joining=null;throw e;});
  return joining;
 }
+/* ---------- points ---------- */
+const COST=5;
+function toast(text){const t=el("div","toast",text);document.body.append(t);setTimeout(()=>t.remove(),3500);}
+function showPoints(){
+ document.querySelectorAll("[data-points]").forEach(n=>n.textContent=wallet?wallet.balance:"–");
+}
+// Creates the student's points record and keeps the balance on screen.
+function openWallet(){
+ return walletReady||=(async()=>{
+  const ref=F.doc(db,"points",uid);
+  if(!(await F.getDoc(ref)).exists())await F.setDoc(ref,{balance:0,topics:[],shareAt:F.Timestamp.fromMillis(0),lastMsg:"",lastRoom:""});
+  await new Promise((ok,fail)=>F.onSnapshot(ref,s=>{if(s.exists()){wallet=s.data({serverTimestamps:"estimate"});showPoints();ok();}},fail));
+  claimTopics();
+ })().catch(e=>{walletReady=null;throw e;});
+}
+// 2 points for each topic ticked complete, once per topic.
+const UNITS={dbs:["dbs3403_completed",8],dff:["dff3441_completed",13],intl:["dff3451_completed",12]};
+let claiming=Promise.resolve();
+function claimTopics(){
+ claiming=claiming.then(async()=>{
+  if(!wallet)return;
+  let earned=0;
+  for(const [unit,[store,total]] of Object.entries(UNITS)){
+   let done=[];try{done=JSON.parse(localStorage.getItem(store))||[];}catch{}
+   for(const i of done){
+    const key=`${unit}-${i}`;
+    if(i<0||i>=total||wallet.topics.includes(key))continue;
+    await F.updateDoc(F.doc(db,"points",uid),{balance:F.increment(2),topics:F.arrayUnion(key)});earned+=2;
+   }
+  }
+  if(earned)toast(`+${earned} points for completed topics`);
+ }).catch(()=>{});
+}
+window.addEventListener("finsphere:completed",()=>join().then(openWallet).then(claimTopics).catch(()=>{}));
+// 3 points for sharing the site, once in 24 hours.
+async function share(){
+ const url=location.origin+location.pathname;
+ try{
+  if(navigator.share)await navigator.share({title:"FinSphere",text:"Study with me on FinSphere",url});
+  else{await navigator.clipboard.writeText(url);toast("Link copied. Paste it to a friend.");}
+ }catch{return;}
+ try{
+  await join();await openWallet();
+  if(Date.now()-(wallet.shareAt?.toMillis?.()||0)<864e5)return toast("Thanks for sharing. Share points are given once every 24 hours.");
+  await F.updateDoc(F.doc(db,"points",uid),{balance:F.increment(3),shareAt:F.serverTimestamp()});
+  toast("+3 points for sharing");
+ }catch{toast("Shared, but the points could not be saved just now.");}
+}
+window.FinSphere={toast,points:{
+ ready:()=>join().then(openWallet),
+ balance:()=>wallet?.balance||0,
+ spend:()=>F.runTransaction(db,async t=>{
+  const ref=F.doc(db,"points",uid),have=(await t.get(ref)).data().balance;
+  if(have<COST)throw Error("not-enough");
+  t.update(ref,{balance:have-COST});
+ })
+}};
+document.querySelectorAll("[data-share]").forEach(b=>b.addEventListener("click",share));
+
 window.addEventListener("finsphere:user",()=>join().catch(()=>{}));
 if(storedName())join().catch(()=>{});
 
@@ -160,6 +220,8 @@ async function send(e){
   const batch=F.writeBatch(db);
   batch.set(F.doc(db,"limits",uid),{last:F.serverTimestamp(),lastId:msg.id});
   batch.set(msg,data);
+  // 1 point per message, written together with the message so it cannot be faked.
+  if(wallet)batch.update(F.doc(db,"points",uid),{balance:F.increment(1),lastMsg:msg.id,lastRoom:room});
   input.value="";count();setReply(null);
   await batch.commit();
   status("");
@@ -182,7 +244,4 @@ $("chatForm").addEventListener("submit",send);
 $("chatInput").addEventListener("input",count);
 $("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("chatForm").requestSubmit();}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("chat").classList.contains("hidden"))closeChat();});
-$("inviteBtn").onclick=async()=>{
- const url=location.origin+location.pathname;
- try{if(navigator.share)await navigator.share({title:"FinSphere",text:"Study with me on FinSphere",url});else{await navigator.clipboard.writeText(url);status("Site link copied.");}}catch{}
-};
+$("inviteBtn").onclick=share;
