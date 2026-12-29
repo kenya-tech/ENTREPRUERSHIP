@@ -4,16 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#087f5b">
-  <title>UoN B.Com Study Hub | DBS 3403 and DFF 3441</title>
+  <title>FinSphere | Finance Study Hub</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="welcomeScreen" class="welcome-screen">
     <div class="welcome-card">
-      <div class="brand-mark">B</div>
+      <div class="brand-mark">F</div>
       <p class="eyebrow">UNIVERSITY OF NAIROBI · BACHELOR OF COMMERCE</p>
-      <h1>Two units,<br><span>one study hub</span></h1>
-      <p class="muted">A calm, structured space for your Semester 9 revision.</p>
+      <h1>FinSphere<br><span>finance study hub</span></h1>
+      <p class="muted">Entrepreneurship, Real Estate Finance and International Finance in one place.</p>
       <form id="usernameForm">
         <label for="usernameInput">Choose a username</label>
         <input id="usernameInput" maxlength="24" autocomplete="nickname" placeholder="e.g. Maurice" required>
@@ -41,6 +41,13 @@
           <span class="subject-text">Twelve topics with mortgage and valuation calculations worked step by step.</span>
           <span class="progress-track"><span id="bar-dff"></span></span>
           <span class="subject-progress" id="pct-dff">0% complete</span>
+        </button>
+        <button type="button" class="subject-card intl" data-subject-card="intl">
+          <span class="subject-code">DFF 3451</span>
+          <strong>International Finance</strong>
+          <span class="subject-text">Twelve lectures on exchange rates, parity, hedging and the multinational firm.</span>
+          <span class="progress-track"><span id="bar-intl"></span></span>
+          <span class="subject-progress" id="pct-intl">0% complete</span>
         </button>
       </div>
       <button type="button" id="changeUser2" class="text-btn">Change username</button>
@@ -100,6 +107,8 @@
     </main>
   </div>
   <script src="realestate.js"></script>
+  <script src="intl-notes.js"></script>
+  <script src="internationalfinance.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
