@@ -19,8 +19,16 @@ Uses the free Firebase Spark plan (project `finance-161b9`).
 
 **Counter limits:** it counts browsers that joined. The same person on a second device, or after clearing browser data, counts again.
 
+## Highlights, notebook and install
+
+- Select text in any topic to highlight it in any colour. Tap a highlight to remove it.
+- **My notebook** holds your own notes and downloads them as PDF (`lib/pdf-lib.min.js`, MIT licence).
+- Highlights and notes are stored only in that browser. Clearing site data deletes them.
+- The site can be installed on a phone (Android: Install app; iPhone: Safari → Share → Add to Home Screen).
+- When you add or rename a file, update the `FILES` list in `sw.js` and raise the `CACHE` version.
+
 ## Files
-Keep all files in the same folder: `index.html`, `style.css`, `app.js` (navigation, progress and Entrepreneurship content), `realestate.js` (Real Estate content), `intl-notes.js` (International Finance slide text), `internationalfinance.js` (its definitions, examples and quizzes). Also `social.js` (student counter and chat), `effects.js` (backdrop) and `firestore.rules`.
+Keep all files in the same folder: `index.html`, `style.css`, `app.js` (navigation, progress and Entrepreneurship content), `realestate.js` (Real Estate content), `intl-notes.js` (International Finance slide text), `internationalfinance.js` (its definitions, examples and quizzes). Also `social.js` (student counter and chat), `effects.js` (backdrop), `highlight.js`, `notebook.js`, `pwa.js`, `sw.js`, `manifest.webmanifest`, `icons/`, `lib/` and `firestore.rules`.
 
 ## Editing Real Estate content
 Each topic in `realestate.js` has notes, definitions, examples, exam points, questions and a quiz. `example({...})` lays out a worked example as question, numbered steps, answer and meaning. Text inside `extra(...)` is shown as additional explanation, `ours` labels working that is not in the notes, and `flag(...)` marks something to confirm.
