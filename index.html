@@ -8,6 +8,10 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>FinSphere | Finance Study Hub</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="FinSphere">
 </head>
 <body>
   <canvas id="backdrop" aria-hidden="true"></canvas>
@@ -59,6 +63,11 @@
         <span><strong>4.2 Public Chat</strong><small>Ask questions, share links and revise together.</small></span>
         <span class="joined" data-students hidden><i></i><b>0</b> <span>students have joined</span></span>
       </button>
+      <div class="quick-row">
+        <button type="button" data-open-notes>📓 My notebook</button>
+        <a class="" href="https://chat.whatsapp.com/DEHedgasgwy8oGBatS2UQe?mode=wwt" target="_blank" rel="noopener noreferrer">🟢 WhatsApp group</a>
+        <button type="button" data-install>📲 Install app</button>
+      </div>
       <button type="button" id="changeUser2" class="text-btn">Change username</button>
     </div>
   </div>
@@ -71,6 +80,7 @@
       </div>
       <div class="user-chip"><span class="avatar" id="avatar">M</span><div><small>STUDYING AS</small><strong id="sideUsername">Student</strong></div></div>
       <button type="button" class="side-chat" data-open-chat>💬 4.2 Public Chat</button>
+      <button type="button" class="side-chat side-notes" data-open-notes>📓 My notebook</button>
       <nav id="topicNav" class="topic-nav" aria-label="Course topics"></nav>
       <div class="side-bottom">
         <div class="progress-label"><span>Course progress</span><strong id="progressPercent">0%</strong></div>
@@ -83,7 +93,7 @@
       <header class="topbar">
         <button id="menuToggle" class="menu-btn" aria-label="Open menu">☰</button>
         <div><span class="eyebrow">BACHELOR OF COMMERCE · FINANCE</span><div class="top-title">Your learning space</div></div>
-        <div class="top-actions"><span class="status-dot"></span><span>Progress saved locally</span><button type="button" class="switch-btn" data-open-chat>💬 Chat</button><button type="button" id="switchSubject" class="switch-btn">Switch subject</button></div>
+        <div class="top-actions"><span class="status-dot"></span><span>Progress saved locally</span><button type="button" class="switch-btn" data-open-chat>💬 Chat</button><button type="button" class="switch-btn" data-open-notes aria-label="My notebook">📓</button><button type="button" id="switchSubject" class="switch-btn">Switch subject</button></div>
       </header>
 
       <section id="dashboard" class="dashboard-view">
@@ -100,18 +110,18 @@
         <input type="search" id="topicSearch" class="topic-search" placeholder="Search topics and terms" aria-label="Search topics and terms">
         <div class="topic-grid" id="topicGrid"></div>
         <p class="muted hidden" id="noMatch">No topic matches that search.</p>
-        <div class="study-note"><div class="note-icon">✎</div><div><strong>How to use this hub</strong><p>Open a topic and work through its six study sections in order. Mark the topic complete when you are comfortable with it. Quiz scores and progress are saved on this device.</p></div></div>
+        <div class="study-note"><div class="note-icon">✎</div><div><strong>How to use this hub</strong><p>Open a topic and work through its six study sections in order. Mark the topic complete when you are comfortable with it. Select any text to highlight it, or copy it into your notebook. Quiz scores, progress, highlights and notes are saved on this device.</p></div></div>
       </section>
 
       <section id="lessonView" class="lesson-view hidden">
         <button id="backHome" class="back-link">← Course overview</button>
         <div class="lesson-heading">
           <div><p class="eyebrow" id="lessonNumber">SESSION 01</p><h1 id="lessonTitle">Nature of Entrepreneurship</h1><p id="lessonIntro" class="muted"></p></div>
-          <div class="lesson-actions"><button type="button" id="askTopic" class="complete-btn">Ask in chat 💬</button><button id="completeBtn" class="complete-btn">Mark topic complete ✓</button></div>
+          <div class="lesson-actions"><button type="button" id="clearMarks" class="complete-btn hidden">Clear highlights</button><button type="button" id="askTopic" class="complete-btn">Ask in chat 💬</button><button id="completeBtn" class="complete-btn">Mark topic complete ✓</button></div>
         </div>
         <div class="lesson-layout">
           <aside class="lesson-menu" id="lessonMenu"></aside>
-          <article class="lesson-content" id="lessonContent"></article>
+          <article class="lesson-content" data-hint="highlight" id="lessonContent"></article>
         </div>
       </section>
 
@@ -122,6 +132,7 @@
     <div class="chat-panel">
       <header class="chat-head">
         <div><h2 id="chatTitle">4.2 Public Chat</h2><p class="joined" data-students hidden><i></i><b>0</b> <span>students have joined</span></p></div>
+        <a class="head-link" href="https://chat.whatsapp.com/DEHedgasgwy8oGBatS2UQe?mode=wwt" target="_blank" rel="noopener noreferrer">WhatsApp</a>
         <button type="button" id="inviteBtn">Invite</button>
         <button type="button" id="chatClose" aria-label="Close chat">✕</button>
       </header>
@@ -137,11 +148,23 @@
       <details class="chat-rules"><summary>Chat rules and your ID</summary><p>Everyone who joins can read these messages. Be respectful, and do not post phone numbers, passwords or other private details. Your ID: <code id="myId">not connected</code> · <span id="chatCount">0/500</span></p></details>
     </div>
   </div>
+  <div id="notebook" class="chat hidden" role="dialog" aria-modal="true" aria-labelledby="noteHead">
+    <div class="chat-panel note-panel">
+      <header class="chat-head"><div><h2 id="noteHead">My notebook</h2></div><button type="button" id="noteNew">+ New note</button><button type="button" id="noteClose" aria-label="Close notebook">✕</button></header>
+      <div id="noteList" class="room-tabs"></div>
+      <div id="noteEditor" class="note-editor"></div>
+      <p id="noteStatus" class="chat-status" role="status"></p>
+      <div class="note-actions"><button type="button" id="notePdf">Download PDF</button><button type="button" id="noteAll">All notes PDF</button><button type="button" id="noteDelete">Delete note</button></div>
+    </div>
+  </div>
   <script src="realestate.js"></script>
   <script src="intl-notes.js"></script>
   <script src="internationalfinance.js"></script>
   <script src="app.js"></script>
+  <script src="highlight.js"></script>
+  <script src="notebook.js"></script>
   <script src="effects.js"></script>
+  <script src="pwa.js"></script>
   <script type="module" src="social.js"></script>
 </body>
 </html>

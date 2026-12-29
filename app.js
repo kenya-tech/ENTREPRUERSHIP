@@ -244,6 +244,7 @@ function renderSections(){
  (subject===SUBJECTS.dbs?renderEntrepreneurship:renderRealEstate)(topics[currentTopic]);
  renderQuiz();
  addFlashcards();
+ window.dispatchEvent(new CustomEvent("finsphere:lesson",{detail:{subject:document.body.dataset.subject,topic:currentTopic}}));
 }
 // Definitions can be practised as flashcards: meanings stay hidden until tapped.
 function addFlashcards(){
