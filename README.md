@@ -27,8 +27,13 @@ Uses the free Firebase Spark plan (project `finance-161b9`).
 - The site can be installed on a phone (Android: Install app; iPhone: Safari → Share → Add to Home Screen).
 - When you add or rename a file, update the `FILES` list in `sw.js` and raise the `CACHE` version.
 
+## Points
+
+1 per chat message, 2 per topic marked complete (once each), 3 for sharing the site (once in 24 hours). A topic PDF costs 5. The balance is checked by `firestore.rules`, so **publish the new rules** after updating. The PDF is built in the browser, so points deter casual misuse rather than stopping a skilled programmer.
+If you add topics, add their keys to the list in `firestore.rules` and the counts in `social.js`.
+
 ## Files
-Keep all files in the same folder: `index.html`, `style.css`, `app.js` (navigation, progress and Entrepreneurship content), `realestate.js` (Real Estate content), `intl-notes.js` (International Finance slide text), `internationalfinance.js` (its definitions, examples and quizzes). Also `social.js` (student counter and chat), `effects.js` (backdrop), `highlight.js`, `notebook.js`, `pwa.js`, `sw.js`, `manifest.webmanifest`, `icons/`, `lib/` and `firestore.rules`.
+Keep all files in the same folder: `index.html`, `style.css`, `app.js` (navigation, progress and Entrepreneurship content), `realestate.js` (Real Estate content), `intl-notes.js` (International Finance slide text), `internationalfinance.js` (its definitions, examples and quizzes). Also `social.js` (student counter and chat), `effects.js` (backdrop), `highlight.js`, `notebook.js`, `topicpdf.js`, `pwa.js`, `sw.js`, `manifest.webmanifest`, `icons/`, `lib/` and `firestore.rules`.
 
 ## Editing Real Estate content
 Each topic in `realestate.js` has notes, definitions, examples, exam points, questions and a quiz. `example({...})` lays out a worked example as question, numbered steps, answer and meaning. Text inside `extra(...)` is shown as additional explanation, `ours` labels working that is not in the notes, and `flag(...)` marks something to confirm.

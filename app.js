@@ -290,6 +290,7 @@ function renderQuiz(){
 $("completeBtn").addEventListener("click",()=>{
  if(completed.includes(currentTopic))completed=completed.filter(x=>x!==currentTopic);else completed.push(currentTopic);
  saveProgress();markButton();renderNav();renderGrid();
+ window.dispatchEvent(new Event("finsphere:completed"));
 });
 $("backHome").onclick=()=>{$("lessonView").classList.add("hidden");$("dashboard").classList.remove("hidden");renderGrid();window.scrollTo(0,0);};
 $("continueBtn").onclick=()=>openTopic(Math.max(0,topics.findIndex((t,i)=>!completed.includes(i))));
