@@ -162,6 +162,7 @@ function chooseSubject(){
  });
  $("sidebar").classList.remove("open");
  show("subjectScreen");
+ window.dispatchEvent(new Event("finsphere:user"));
 }
 function openSubject(key){
  subject=SUBJECTS[key];topics=subject.topics;currentTopic=0;
@@ -174,6 +175,7 @@ function openSubject(key){
  $("sideUsername").textContent=username;$("welcomeName").textContent=username.toUpperCase();$("avatar").textContent=username[0].toUpperCase();
  $("lessonMenu").innerHTML='<span class="eyebrow">IN THIS TOPIC</span>'+subject.sections.map((s,i)=>`<button data-section="${s[0]}">0${i+1} · ${s[1]}</button>`).join("");
  $("lessonView").classList.add("hidden");$("dashboard").classList.remove("hidden");
+ $("topicSearch").value="";$("noMatch").classList.add("hidden");
  show("app");renderNav();renderGrid();updateProgress();
 }
 function saveProgress(){store(subject.doneKey,completed);updateProgress();}
@@ -203,6 +205,7 @@ function renderNav(){
 function renderGrid(){
  $("topicGrid").innerHTML=topics.map((t,i)=>`<button type="button" class="topic-card" data-topic="${i}" style="--i:${i}"><div class="topic-index">${String(i+1).padStart(2,"0")}</div><div><h3>${t.title}</h3><p>${t.short}</p>${t.pending?'<span class="pending">Needs lecture material</span>':''}<div class="topic-meta">${completed.includes(i)?"COMPLETED ✓":"OPEN TOPIC →"}${best[i]===undefined?"":` · BEST QUIZ ${best[i]}/${t.quiz.length}`}</div></div></button>`).join("");
  $("topicGrid").querySelectorAll(".topic-card").forEach(c=>c.addEventListener("click",()=>openTopic(+c.dataset.topic)));
+ filterTopics();
 }
 function markButton(){
  const done=completed.includes(currentTopic);
@@ -240,7 +243,27 @@ function renderRealEstate(t){
 function renderSections(){
  (subject===SUBJECTS.dbs?renderEntrepreneurship:renderRealEstate)(topics[currentTopic]);
  renderQuiz();
+ addFlashcards();
 }
+// Definitions can be practised as flashcards: meanings stay hidden until tapped.
+function addFlashcards(){
+ const list=$("lessonContent").querySelector(".definition-list");if(!list)return;
+ const button=document.createElement("button");button.type="button";button.className="flash-btn";button.textContent="Practise as flashcards";
+ button.onclick=()=>{const on=list.classList.toggle("flash");button.textContent=on?"Show all meanings":"Practise as flashcards";list.querySelectorAll(".definition").forEach(d=>{d.classList.remove("shown");d.tabIndex=on?0:-1;});};
+ const flip=e=>{const d=e.target.closest(".definition");if(d&&list.classList.contains("flash")&&(e.type==="click"||e.key==="Enter")){d.classList.toggle("shown");}};
+ list.addEventListener("click",flip);list.addEventListener("keydown",flip);
+ list.before(button);
+}
+function filterTopics(){
+ const q=$("topicSearch").value.trim().toLowerCase();let found=0;
+ $("topicGrid").querySelectorAll(".topic-card").forEach(c=>{
+  const t=topics[+c.dataset.topic];
+  const hit=!q||[t.title,t.short,...t.defs.map(d=>d[0])].join(" ").toLowerCase().includes(q);
+  c.classList.toggle("hidden",!hit);if(hit)found++;
+ });
+ $("noMatch").classList.toggle("hidden",found>0);
+}
+$("topicSearch").addEventListener("input",filterTopics);
 function showSection(name){
  $("lessonContent").querySelectorAll(".content-section").forEach(s=>s.classList.toggle("active",s.id==="sec-"+name));
  $("lessonMenu").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.section===name));

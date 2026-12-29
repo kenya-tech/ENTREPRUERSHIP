@@ -7,8 +7,20 @@ One static website for three units. Students enter a username, choose a subject 
 
 - **DFF 3451 International Finance:** twelve lectures. Every slide and the course outline are in the notes; the lecturer's phone number and email address are left out.
 
+## Student counter and 4.2 Public Chat
+
+Uses the free Firebase Spark plan (project `finance-161b9`).
+
+1. Authentication → Sign-in method → enable **Anonymous**.
+2. Firestore Database → Create database (production mode).
+3. Firestore Database → Rules → paste `firestore.rules` → Publish.
+
+**Moderating:** open the chat and copy "Your ID" (under Chat rules). In Firestore create collection `admins` with a document whose ID is that value; you can then delete any message. To block someone, create `banned/<their ID>` (the ID is the `uid` field on their message). Reports arrive in the `reports` collection.
+
+**Counter limits:** it counts browsers that joined. The same person on a second device, or after clearing browser data, counts again.
+
 ## Files
-Keep all files in the same folder: `index.html`, `style.css`, `app.js` (navigation, progress and Entrepreneurship content), `realestate.js` (Real Estate content), `intl-notes.js` (International Finance slide text), `internationalfinance.js` (its definitions, examples and quizzes).
+Keep all files in the same folder: `index.html`, `style.css`, `app.js` (navigation, progress and Entrepreneurship content), `realestate.js` (Real Estate content), `intl-notes.js` (International Finance slide text), `internationalfinance.js` (its definitions, examples and quizzes). Also `social.js` (student counter and chat), `effects.js` (backdrop) and `firestore.rules`.
 
 ## Editing Real Estate content
 Each topic in `realestate.js` has notes, definitions, examples, exam points, questions and a quiz. `example({...})` lays out a worked example as question, numbered steps, answer and meaning. Text inside `extra(...)` is shown as additional explanation, `ours` labels working that is not in the notes, and `flag(...)` marks something to confirm.

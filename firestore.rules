@@ -1,0 +1,100 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Anything not listed here is denied.
+
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function isStudent() { return signedIn() && exists(/databases/$(database)/documents/students/$(request.auth.uid)); }
+    function isBanned() { return exists(/databases/$(database)/documents/banned/$(request.auth.uid)); }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function validName(n) { return n is string && n.size() >= 1 && n.size() <= 24; }
+
+    // One record per student. Private: nobody can list the class.
+    match /students/{uid} {
+      allow get: if isMe(uid);
+      allow create: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['name', 'joinedAt'])
+        && request.resource.data.keys().hasAll(['name', 'joinedAt'])
+        && validName(request.resource.data.name)
+        && request.resource.data.joinedAt == request.time
+        && getAfter(/databases/$(database)/documents/stats/students).data.count
+           == (exists(/databases/$(database)/documents/stats/students)
+               ? get(/databases/$(database)/documents/stats/students).data.count + 1 : 1);
+      allow update: if isMe(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+        && validName(request.resource.data.name);
+    }
+
+    // Public total. It can only rise by one, together with a brand-new student record.
+    match /stats/students {
+      function joining() {
+        return signedIn()
+          && !exists(/databases/$(database)/documents/students/$(request.auth.uid))
+          && existsAfter(/databases/$(database)/documents/students/$(request.auth.uid))
+          && request.resource.data.keys().hasOnly(['count']);
+      }
+      allow get: if true;
+      allow create: if joining() && request.resource.data.count == 1;
+      allow update: if joining() && request.resource.data.count == resource.data.count + 1;
+    }
+
+    match /rooms/{room}/messages/{id} {
+      function okRoom() { return room in ['general', 'dbs', 'dff', 'intl']; }
+
+      allow read: if isStudent() && okRoom();
+
+      allow create: if isStudent() && okRoom() && !isBanned()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'createdAt', 'replyTo'])
+        && request.resource.data.keys().hasAll(['uid', 'name', 'text', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name == get(/databases/$(database)/documents/students/$(request.auth.uid)).data.name
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 1
+        && request.resource.data.text.size() <= 500
+        && request.resource.data.createdAt == request.time
+        && (!('replyTo' in request.resource.data)
+            || (request.resource.data.replyTo is string && request.resource.data.replyTo.size() <= 40))
+        // one message per rate-limit ticket, so batches cannot flood the chat
+        && getAfter(/databases/$(database)/documents/limits/$(request.auth.uid)).data.lastId == id
+        && getAfter(/databases/$(database)/documents/limits/$(request.auth.uid)).data.last == request.time;
+
+      // Reactions: you may only add, change or remove your own.
+      allow update: if isStudent() && okRoom() && !isBanned()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions'])
+        && request.resource.data.reactions is map
+        && request.resource.data.reactions.diff(resource.data.get('reactions', {})).affectedKeys().hasOnly([request.auth.uid])
+        && (!(request.auth.uid in request.resource.data.reactions)
+            || request.resource.data.reactions[request.auth.uid] in ['👍', '❤️', '😂', '🔥', '🎓']);
+
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    // At most one message every 3 seconds.
+    match /limits/{uid} {
+      allow get: if isMe(uid);
+      allow create, update: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['last', 'lastId'])
+        && request.resource.data.last == request.time
+        && request.resource.data.lastId is string
+        && request.resource.data.lastId.size() <= 40
+        && (resource == null || request.time > resource.data.last + duration.value(3, 's'));
+    }
+
+    // Reports: students can file them; only you can read them, in the Firebase console.
+    match /reports/{id} {
+      allow create: if isStudent()
+        && request.resource.data.keys().hasOnly(['messageId', 'room', 'uid', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.messageId is string
+        && request.resource.data.messageId.size() <= 40
+        && request.resource.data.room in ['general', 'dbs', 'dff', 'intl']
+        && request.resource.data.at == request.time
+        && id == request.resource.data.messageId + '_' + request.auth.uid;
+    }
+
+    // You add these by hand in the console.
+    match /admins/{uid} { allow get: if isMe(uid); }
+    match /banned/{uid} { allow get: if isMe(uid); }
+  }
+}
