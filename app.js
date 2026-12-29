@@ -132,6 +132,9 @@ const SUBJECTS = {
   sections:[["notes","Lecture notes"],["definitions","Key definitions"],["kenya","Kenyan examples"],["applications","Pros, cons & application"],["exam","Exam practice"],["quiz","Revision quiz"]]},
  dff:{code:"DFF 3441",name:"Real Estate Finance",mark:"R",topics:realEstateTopics,doneKey:"dff3441_completed",scoreKey:"dff3441_scores",unit:"TOPIC",
   hero:"Price the property.<br><em>Finance it well.</em>",blurb:"Mortgage mathematics, valuation and investment analysis, with every calculation worked step by step.",art:"NOI<br>÷ R",
+  sections:[["notes","Lecture notes"],["definitions","Definitions"],["examples","Calculations & examples"],["points","Exam points"],["exam","Exam practice"],["quiz","Revision quiz"]]},
+ intl:{code:"DFF 3451",name:"International Finance",mark:"I",topics:internationalTopics,doneKey:"dff3451_completed",scoreKey:"dff3451_scores",unit:"TOPIC",
+  hero:"Read the rate.<br><em>Manage the risk.</em>",blurb:"Exchange rates, parity, hedging and multinational decisions, with all twelve lectures and their worked examples.",art:"KES<br>⇄ USD",
   sections:[["notes","Lecture notes"],["definitions","Definitions"],["examples","Calculations & examples"],["points","Exam points"],["exam","Exam practice"],["quiz","Revision quiz"]]}
 };
 
@@ -164,8 +167,8 @@ function openSubject(key){
  subject=SUBJECTS[key];topics=subject.topics;currentTopic=0;
  completed=load(subject.doneKey,[]);best=load(subject.scoreKey,{});
  document.body.dataset.subject=key;
- document.title=subject.code+" | "+subject.name+" · Study Hub";
- $("sideName").textContent=subject.name;$("sideCode").textContent=subject.code+" · Study Hub";$("sideMark").textContent=subject.mark;
+ document.title=subject.code+" | "+subject.name+" · FinSphere";
+ $("sideName").textContent=subject.name;$("sideCode").textContent=subject.code+" · FinSphere";$("sideMark").textContent=subject.mark;
  $("heroTitle").innerHTML=subject.hero;$("heroText").textContent=subject.blurb;$("heroCore").innerHTML=subject.art;
  $("footerText").textContent=subject.code+" · "+subject.name.toUpperCase();
  $("sideUsername").textContent=username;$("welcomeName").textContent=username.toUpperCase();$("avatar").textContent=username[0].toUpperCase();
@@ -227,7 +230,7 @@ function renderEntrepreneurship(t){
 function renderRealEstate(t){
  const section=(id,title,lead,body)=>`<section class="content-section" id="sec-${id}"><h2>${title}</h2><p class="section-lead">${lead}</p>${body}</section>`;
  $("lessonContent").innerHTML=
-  section("notes","Lecture notes","Plain text follows the supplied DFF 3441 material. Boxed sections are additional explanation or points to check.",t.notes.map(n=>`<h3>${n[0]}</h3>${n[1]}`).join(""))+
+  section("notes","Lecture notes","Plain text follows the supplied "+subject.code+" material. Boxed sections are additional explanation or points to check.",t.notes.map(n=>`<h3>${n[0]}</h3>${n[1]}`).join(""))+
   section("definitions","Definitions","Cover the meaning and say it in your own words.",`<div class="definition-list">${t.defs.map(d=>`<div class="definition"><strong>${d[0]}</strong><p>${d[1]}</p></div>`).join("")}</div>`)+
   section("examples","Calculations & examples","Try each one on paper before reading the working.",t.examples.join(""))+
   section("points","Important examination points","What to be able to say or do without notes.",`<ul>${t.points.map(p=>`<li>${p}</li>`).join("")}</ul>`)+

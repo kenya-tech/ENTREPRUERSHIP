@@ -9,8 +9,8 @@
 [data-subject=dff] .hero{background:linear-gradient(115deg,#0a2540,#0b4f5c 55%,#087f5b)}
 [data-subject=dff] .hero .eyebrow,[data-subject=dff] .hero h1 em{color:#9ee7f2}
 .subject-screen{min-height:100vh;display:grid;place-items:center;padding:28px 20px;background:radial-gradient(circle at 15% 15%,#0d8f6655,transparent 35%),radial-gradient(circle at 85% 80%,#1b9fc455,transparent 35%),#08182b;color:#fff}
-.subject-wrap{width:min(100%,780px);text-align:center}.subject-wrap h1{font-size:clamp(28px,5vw,42px)}.subject-screen .eyebrow{color:#9ee7c9;font-size:13px}.subject-screen .text-btn{color:#b7c9d6;font-size:13px}
-.subject-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:28px 0 10px;text-align:left}
+.subject-wrap{width:min(100%,1080px);text-align:center}.subject-wrap h1{font-size:clamp(28px,5vw,42px)}.subject-screen .eyebrow{color:#9ee7c9;font-size:13px}.subject-screen .text-btn{color:#b7c9d6;font-size:13px}
+.subject-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:28px 0 10px;text-align:left}
 .subject-card{font:inherit;text-align:left;display:flex;flex-direction:column;gap:12px;padding:28px;border-radius:22px;border:1px solid #ffffff30;color:#fff;background:linear-gradient(150deg,#087f5b,#064b39);animation:rise .5s both;transition:transform .2s,box-shadow .2s}
 .subject-card.dff{background:linear-gradient(150deg,#0e6f8c,#0a2540);animation-delay:.1s}
 .subject-card:hover{transform:translateY(-6px);box-shadow:0 22px 60px #0008}
@@ -41,3 +41,6 @@ button.topic-card{text-align:left;font:inherit;color:inherit;animation:rise .35s
 .ours{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:700;color:#0e6f8c;border:1px dashed #8fc5d3;border-radius:20px;padding:0 8px;vertical-align:middle}
 @media(max-width:620px){.ex{padding:14px 12px}.ex-steps>li{padding-left:32px}}
 @media(max-width:620px){.ex-steps .table-wrap{margin-left:-32px}.ex-steps th,.ex-steps td{padding-left:8px;padding-right:8px}}
+.subject-card.intl{background:linear-gradient(150deg,#1d5fa8,#14204a);animation-delay:.2s}
+.lesson-content li{margin-bottom:4px}
+@media(max-width:860px){.subject-grid{grid-template-columns:1fr}}
